@@ -50,6 +50,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 #game{background:var(--ink)}
 #bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--sea)}
 #bar b{flex:1;text-align:center;color:#fff;font:400 20px/1.1 "Titan One",system-ui,sans-serif}
+@media(max-width:480px){#bar{gap:7px}#bar b{font-size:16px}}
 #bar small{display:block;font:800 14px Nunito,system-ui,sans-serif}
 #hint{width:auto;padding:0 12px;display:flex;align-items:center;gap:6px;background:var(--sun);border-radius:26px;height:52px}#hint svg{width:24px;height:24px}
 #view{flex:1;overflow:auto;position:relative;background:#f4d99a;scrollbar-width:none;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
@@ -70,7 +71,7 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .bit{position:absolute;top:0;width:12px;height:18px;border-radius:3px;animation:fall 3.4s linear infinite}
 </style>
 <section class="screen" id="game" hidden>
-<div id="bar"><button class="round" id="back" aria-label="Back to the menu"><svg viewBox="0 0 24 24"><path d="M2 12 12 3l10 9h-3v9h-5v-6h-4v6H5v-9z" fill="#ff5a4e"/></svg></button><b><span id="where"></span><small id="clock"></small></b><button id="hint" aria-label="Give me a hint"><svg viewBox="0 0 24 24" fill="none" stroke="#17323f" stroke-width="3.500" stroke-linecap="round"><circle cx="10" cy="10" r="6.500" fill="#fff"/><path d="m15 15 6 6"/></svg><span id="hints">3</span></button></div>
+<div id="bar"><button class="round" id="back" aria-label="Back to the menu"><svg viewBox="0 0 24 24"><path d="M2 12 12 3l10 9h-3v9h-5v-6h-4v6H5v-9z" fill="#ff5a4e"/></svg></button><b><span id="where"></span><small id="clock"></small></b><button class="round" id="swap" aria-label="Find six different people"><svg viewBox="0 0 24 24" fill="none" stroke="#17323f" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="2.700" fill="#ff5a4e"/><path d="M7.500 17Q8 13.800 12 13.800T16.500 17Z" fill="#ff5a4e"/><path d="M2.500 10A9.700 9.700 0 0 1 20 6.500M20.500 2.500V7H16M21.500 14A9.700 9.700 0 0 1 4 17.500M3.500 21.500V17H8"/></svg></button><button id="hint" aria-label="Give me a hint"><svg viewBox="0 0 24 24" fill="none" stroke="#17323f" stroke-width="3.500" stroke-linecap="round"><circle cx="10" cy="10" r="6.500" fill="#fff"/><path d="m15 15 6 6"/></svg><span id="hints">3</span></button></div>
 <div id="view"></div>
 <div id="list"></div>
 <div id="win" hidden></div>
@@ -254,10 +255,40 @@ const CAST=[
   hb:`<path d="M-18-70Q-22-95 0-96 22-95 19-70L23-44Q24-32 18-26 13-32 14-46L13-60H-13L-15-44Q-14-32-19-28-24-34-22-46Z" fill="#141215"/>`,
   face:line('M-10.500-59Q-12-56-10.500-53M10.500-59Q12-56 10.500-53','#cd9069',1),
   hf:`<path d="M-18-60Q-23-92-1-95 23-92 18-58L16.500-70Q13-82 0-88-13-82-16.500-70Z" fill="#1d1a1d"/>`+line('M-3-92Q-15-86-18-70M3-92Q16-86 18.500-68','#4a444c',1.300)+line('M18-62Q20-48 18-34M-18-62Q-20-48-19-36','#3a353c',1.200),
-  glass:`<path d="M-15.500-72.500Q-9-75-2.500-72-2-62-8.500-61.500T-15.500-72.500ZM15.500-72.500Q9-75 2.500-72 2-62 8.500-61.500T15.500-72.500Z" fill="#fff" fill-opacity=".2" stroke="#6b4526" stroke-width="1.900"/><path d="M-2.500-70.500Q0-72.500 2.500-70.500M-15.500-72-18.500-70.500M15.500-72 18.500-70.500" stroke="#6b4526" stroke-width="1.900" fill="none"/><path d="M-15-72.500Q-9-75-3-72M15-72.500Q9-75 3-72" stroke="#2f2019" stroke-width="1.300" stroke-dasharray="2.500 2" fill="none"/>`}}];
+  glass:`<path d="M-15.500-72.500Q-9-75-2.500-72-2-62-8.500-61.500T-15.500-72.500ZM15.500-72.500Q9-75 2.500-72 2-62 8.500-61.500T15.500-72.500Z" fill="#fff" fill-opacity=".2" stroke="#6b4526" stroke-width="1.900"/><path d="M-2.500-70.500Q0-72.500 2.500-70.500M-15.500-72-18.500-70.500M15.500-72 18.500-70.500" stroke="#6b4526" stroke-width="1.900" fill="none"/><path d="M-15-72.500Q-9-75-3-72M15-72.500Q9-75 3-72" stroke="#2f2019" stroke-width="1.300" stroke-dasharray="2.500 2" fill="none"/>`}},
+{id:'benji',n:'Benji',o:{skin:'#efb79a',shade:'#cc8b6e',jaw:'slim',hc:'#33241e',brow:'#4a342a',browk:2.100,iris:'#4a3224',top:'#1b1c20',b:'#1b1c20',pat:'plain',bare:1,legs:'#3b4354',shoe:'#efece6',mouth:'x',
+  over:line('M-7-48.500Q0-44 7-48.500','#33353c',2)+line('M-7-48Q-5-36 0-31 5-36 7-48','#d8b25a',1.500)+`<circle cx="0" cy="-30" r="1.500" fill="#d8b25a"/>`,
+  hb:`<path d="M-17-66Q-23-92 0-95 23-92 18-66L24-54 19-55 22-45 16-49 14-42 11-54H-11L-14-43-17-49-22-46-19-55-24-55Z" fill="#281c17"/>`,
+  face:`<path d="M-15-61a4 3 0 1 0 8 0a4 3 0 1 0-8 0M7-61a4 3 0 1 0 8 0a4 3 0 1 0-8 0" fill="#e8806e" opacity=".3"/>`,
+  hf:`<path d="M-18-62Q-23-90-5-95 6-98 14-92 23-86 18.500-62L16-72 14-79 11-71 9-81 3-85-2-82-6-85-11-79-15-75-16-68Z" fill="#33241e"/>`+line('M3-93Q-10-90-15-78M5-93Q0-88-2-84M7-93Q12-88 12-76M11-92Q18-86 17-72','#5f483c',1.300)+line('M9-84Q13-78 12-71','#33241e',1.500),
+  front:line('M-5.500-56.500Q0-52.500 6.500-57.500','#b5605c',1.900)+`<g fill="#e9ecef" stroke="#7d8288" stroke-width=".4"><circle cx="-3.500" cy="-51.800" r="1"/><circle cx="3.500" cy="-51.800" r="1"/><circle cx="2.600" cy="-61.300" r=".9"/><circle cx="-12.500" cy="-75.500" r=".9"/><circle cx="-12.800" cy="-72.800" r=".9"/></g>`}},
+{id:'aidie',n:'Aidie',o:{skin:'#e2a786',shade:'#bd7d5e',jaw:'slim',hc:'#a88257',brow:'#6b4c38',browk:2.200,browd:'M-12.500-73Q-9-77.500-3.500-75M12.500-73Q9-77.500 3.500-75',iris:'#5b86a3',top:'#fbfaf6',b:'#e2dfd6',pat:'plain',bare:1,sleeve:'#e2a786',legs:'#7fa3c7',shorts:1,shoe:'#f0ede6',mouth:'x',
+  over:`<path d="M-15-47.500L-9.500-49-11-42-15-37ZM15-47.500L9.500-49 11-42 15-37Z" fill="#e2a786"/>`+line('M-8-49Q0-43 8-49','#e2dfd6',1.800)+line('M-13-35H13M-13.500-30H13.500M-14-25H14M-14-20H14','#d9d5ca',1.300).replace('stroke-linecap="round"','stroke-dasharray="1.600 1.800"'),
+  collar:line('M-6-55Q0-49.500 6-55','#eef1f4',1.500),
+  hb:`<ellipse cy="-74" rx="18.800" ry="19.500" fill="#7d5d3f"/><circle cx="0" cy="-94" r="6.500" fill="#8f6c49"/>`,
+  hf:`<path d="M-17.500-66Q-21-92 0-94 21-92 17.500-66 17-76 12-82 6-86 1-88-5-86-12-82-17-76-17.500-66Z" fill="#a88257"/>`+line('M0-93V-88','#7d5d3f',1.100)+line('M-3-92Q-13-88-16-76M3-92Q13-88 16-76M-7-91Q-15-86-17.500-74M7-91Q15-86 17.500-74','#c9a679',1.200)+line('M-11-83Q-17-72-16-56M11-83Q17-72 17-54','#cfae80',1.500),
+  front:`<path d="M-5.500-56Q-2.500-58.300 0-57.200 2.500-58.300 5.500-56 3-52.600 0-52.600T-5.500-56Z" fill="#b95060"/>`+line('M-5.500-56Q0-54.800 5.500-56','#853441',1)+line('M-19-60V-54M19-60V-54','#dfe5ea',1.300)+`<circle cx="-19" cy="-53" r="1.500" fill="#f4f6f8"/><circle cx="19" cy="-53" r="1.500" fill="#f4f6f8"/>`}},
+{id:'jaz',n:'Jaz',o:{skin:'#eaae86',shade:'#c48158',jaw:'slim',hc:'#5d3a28',brow:'#5d3f2e',nobrow:1,iris:'#b07a2c',top:'#5e4a47',b:'#46363a',pat:'plain',bare:1,sleeve:'#eaae86',legs:'#a39a78',shorts:1,shoe:'#6b4a34',mouth:'big',lip:'#cc6660',
+  over:`<path d="M-15-47.500L-10-49-11-42-15-37ZM15-47.500L10-49 11-42 15-37Z" fill="#eaae86"/>`+line('M-8-49Q0-41 8-49','#46363a',2)+line('M-9-40V-14M-4.500-42V-14M0-43V-14M4.500-42V-14M9-40V-14','#4f3d3c',.9),
+  collar:line('M-5.500-54Q0-48 5.500-54','#e0b04e',1.200),
+  hb:`<path d="M-17-72Q-20-54-15-46L-12-58H12L15-46Q20-54 17-72Z" fill="#4c2e20"/>`,
+  hf:line('M-16.500-74Q-19-64-17-55M16.500-74Q19-64 17-55','#5d3a28',2.200),
+  front:`<circle cx="-2.600" cy="-61" r="1.200" fill="none" stroke="#eef1f4" stroke-width=".9"/><path d="M-19-63v.1M-19-59.500v.1M19-63v.1M19-59.500v.1" stroke="#f4f6f8" stroke-width="1.900" stroke-linecap="round"/><path d="M-17-80Q-17-101 0-101T17-80L27-69Q14-77 0-77T-27-69Z" fill="#6f8292"/><path d="M-17-80Q0-86 17-80L27-69Q14-77 0-77T-27-69Z" fill="#5b6d7c"/>`+line('M-10-98Q-13-90-13-83M-4-100Q-5-92-5-85M4-100Q5-92 5-85M10-98Q13-90 13-83','#93a4b1',1)+line('M-22-73Q-12-79.500 0-79.500T22-73','#8294a2',1)+`<g transform="translate(4 -91) rotate(24)"><path d="M0 5Q1 11-3 13T-4 18" fill="none" stroke="#2f3a1c" stroke-width="4" stroke-linecap="round"/><path d="M-2.500-3-7-6.500M2.500-3 7-6.500M-2.500 4-7 7M2.500 4 7 7" stroke="#2f3a1c" stroke-width="2.600" stroke-linecap="round"/><path d="M0-13Q4-12 3.500-8 2.500-6 3.500-2 4 3 0 7-4 3-3.500-2-2.500-6-3.500-8-4-12 0-13Z" fill="#a9cf57" stroke="#2f3a1c" stroke-width="1.300"/><path d="M0 6Q1 11-3 13T-4 18" fill="none" stroke="#a9cf57" stroke-width="2" stroke-linecap="round"/><path d="M0-5V4" stroke="#5f7d2a" stroke-width="1.500" stroke-dasharray="1.500 1.500"/><path d="M-1.800-10v.1M1.800-10v.1" stroke="#17323f" stroke-width="1.500" stroke-linecap="round"/></g>`}},
+{id:'jos',n:'Aunt Jos',o:{skin:'#efb796',shade:'#cb8b69',jaw:'round',hc:'#33262a',brow:'#7a5a4a',browk:1.700,iris:'#4f3526',top:'#1c1b20',b:'#8d8a92',pat:'plain',legs:'#26252b',shoe:'#1c1b20',mouth:'big',lip:'#bb625c',w:1.08,
+  over:[[-3,-37],[3,-37],[0,-32],[6,-32],[-13.500,-22],[13,-20]].map(([x,y])=>`<path d="M${x} ${y-2.400}L${x+2.400} ${y} ${x} ${y+2.400} ${x-2.400} ${y}Z" fill="none" stroke="#b9b4bd" stroke-width=".9"/>`).join(''),
+  collar:`<path d="M-7-56Q-18-50-15-34L-14-8Q-9-4-4-9L-5-30Q-5-44-3-51ZM7-56Q18-50 15-34L15-3Q11-1 7-5L7-30Q6-44 3-51Z" fill="#bfc1cd" opacity=".94"/>`+line('M-11-46Q-12-28-10-10M-7-44Q-9-28-7-11M11-46Q13-28 12-6','#eef0f6',1.400)+`<path d="M-13-36v.1M-9-30v.1M-12-22v.1M-7-19v.1M-10-14v.1M10-34v.1M13-26v.1M10-18v.1M13-11v.1" stroke="#fff" stroke-width="1.900" stroke-linecap="round"/>`,
+  hb:`<path d="M-17.500-64Q-22-94 0-97 22-94 18-64L16-57H-16Z" fill="#271c20"/>`,
+  face:line('M-10.500-60Q-12.500-56.500-10.500-53M10.500-60Q12.500-56.500 10.500-53M-10-63.500Q-7-62-4-63.500M10-63.500Q7-62 4-63.500','#cb8b69',1),
+  hf:`<path d="M-18-61Q-23-93 0-97 23-93 18.500-61L15.500-72 12-77 9-74 5-79 1-75-3-79-7-74-11-77-15-71Z" fill="#33262a"/>`+line('M0-94Q-12-90-14-78M2-94Q0-86-2-80M5-94Q12-89 13-78M9-93Q18-86 17-70','#66545a',1.300)+`<path d="M-9-90v.1M-3-92v.1M5-89v.1M-12-85v.1" stroke="#e6e6ee" stroke-width="1.600" stroke-linecap="round"/>`}},
+{id:'santa',n:'Santa',o:{skin:'#f3bd9a',shade:'#d99a74',jaw:'strong',hc:'#fff',brow:'#fff',browk:2.800,iris:'#4f86a6',top:'#e5322d',b:'#fff',pat:'plain',bare:1,legs:'#e5322d',hem:'#fff',shorts:1,feet:1,hat:'santa',mouth:'x',w:1.24,
+  over:line('M0-47V-22','#fff',4)+`<path d="M-15-22H15V-16.500H-15Z" fill="#22262c"/><path d="M-3.500-22.500H3.500V-16H-3.500Z" fill="none" stroke="#ffcf3f" stroke-width="1.600"/>`,
+  face:`<path d="M-16-62a4.800 3.600 0 1 0 9.600 0a4.800 3.600 0 1 0-9.600 0M6.400-62a4.800 3.600 0 1 0 9.600 0a4.800 3.600 0 1 0-9.600 0" fill="#ef6a5a" opacity=".45"/>`,
+  hb:`<path d="M-17-80Q-22-72-20-58L-15-56V-74ZM17-80Q22-72 20-58L15-56V-74Z" fill="#f1efe9"/>`,
+  beard:`<path d="M-18.500-67Q-22-46-11-38-5-33 0-33T11-38Q22-46 18.500-67 15-58 9-59.500 0-62-9-59.500-15-58-18.500-67Z" fill="#fff"/>`+line('M-15-55Q-14-46-9-41M15-55Q14-46 9-41M-4-46Q-4-41-2-38M4-46Q4-41 2-38','#d5d8dc',1.200),
+  front:`<path d="M-5.500-55Q0-53.500 5.500-55 4.500-49.500 0-49.500T-5.500-55Z" fill="#b13f42"/><path d="M0-60Q-7-62-11-55-5-54.500 0-57 5-54.500 11-55 7-62 0-60Z" fill="#fff" stroke="#d5d8dc" stroke-width=".7"/>`}}];
 const nameOf=c=>c.n;
 const draw=(c,s=1)=>`<g transform="scale(${s*(c.s||1)})">${person(c.o)}</g>`;
-const bust=(c,extra='')=>{const k=c.o.hd||1,b={count:[-113,72],rocker:[-113,74],heiner:[-113,72],margie:[-109,68]}[c.id]||[-107-(k-1)*45,66*(1+(k-1)*.75)];return`<svg viewBox="${-b[1]*.5} ${b[0]} ${b[1]} ${b[1]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${extra}${person(c.o)}${c.ov||''}</svg>`};
+const bust=(c,extra='')=>{const k=c.o.hd||1,b={count:[-113,72],rocker:[-113,74],heiner:[-113,72],margie:[-109,68],jaz:[-114,73],santa:[-114,75],aidie:[-112,71]}[c.id]||[-107-(k-1)*45,66*(1+(k-1)*.75)];return`<svg viewBox="${-b[1]*.5} ${b[0]} ${b[1]} ${b[1]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${extra}${person(c.o)}${c.ov||''}</svg>`};
 const SK=[['#ffe0c8','#ecb798'],['#f6c9a4','#e0a57c'],['#e0a878','#c28757'],['#b97a4e','#99603a'],['#84543a','#683f29']],HC=['#2b2020','#5c3b26','#a8622f','#e8bd5c','#d4d0c8','#c4492f','#8a3d38'];
 // how a body can bend. Feet at y 0, hips -31, shoulders -55, head centre -77, all before scaling.
 // L, R: knee then foot. l, r: elbow then hand. lean: tips the top half. y: moves everything down (sitting). rot: turns the whole person.
@@ -425,7 +456,7 @@ const PROM=[
 (x,y)=>{thing(x-20,y,T.van,86,130,1.15);for(let i=0;i<7;i++)who(x+82+i*21,y+16+Math.sin(i*1.7)*6,any(['stand','hips','point','hold','selfie','stand']),{f:1,z:y+16+Math.sin(i*1.7)*6,kid:i%3===1});who(x-62,y+30,'cone');who(x-22,y+36,'cone2');who(x+26,y+34,'trip')},
 (x,y)=>{thing(x,y,T.bbq,30,90,1.1);who(x-48,y+4,'cook');who(x+48,y+2,'cook',{f:1});who(x-92,y+18,'drink');who(x+90,y+18,'eat');who(x+10,y+36,'tray');who(x-34,y+42,'esky');who(x+60,y+44,'drink',{f:1})},
 (x,y)=>{thing(x,y,T.tree,64,206,1);thing(x+52,y+8,T.ladder,14,88,1.05);who(x+46,y-52,'reach',{f:1,z:y+9}).fix=1;who(x-54,y+14,'gifts');who(x-20,y+22,'reach',{kid:1});who(x+16,y+26,'dance',{kid:1});who(x+88,y+20,'point',{f:1});who(x-92,y+30,'selfie')},
-(x,y)=>{const S={skin:'#f3bd9a',shade:'#d99a74',hair:'none',hc:'#fff',brow:'#fff',top:'#e5322d',sleeve:'#e5322d',bare:0,legs:'#e5322d',shorts:1,feet:1,hat:'santa',glass:shades('#15181c'),mouth:'big',pat:'plain',over:`<path d="M-15-22H15V-17H-15Z" fill="#22262c"/>`,beard:`<path d="M-18-66Q-19-46-9-41 0-37 9-41 19-46 18-66 14-58 9-60 0-63-9-60-14-58-18-66Z" fill="#fff"/>`,dress:0,w:1.25,suit:0};who(x,y,'wave',{o:S,s:1.12});thing(x-34,y+6,T.sack,24,48,1.05);[[36,8],[60,18],[84,10],[22,30]].forEach(([a,b],i)=>who(x+a,y+b,any(['reach','jump','wave','gifts']),{kid:1,f:1}));who(x+112,y+16,'photo',{f:1});who(x-84,y+18,'gifts')}];
+(x,y)=>{const S={skin:'#f3bd9a',shade:'#d99a74',hair:'none',hc:'#fff',brow:'#fff',top:'#e5322d',sleeve:'#e5322d',bare:0,legs:'#e5322d',shorts:1,feet:1,hat:'santa',glass:shades('#15181c'),mouth:'big',pat:'plain',over:`<path d="M-15-22H15V-17H-15Z" fill="#22262c"/>`,beard:`<path d="M-18-66Q-19-46-9-41 0-37 9-41 19-46 18-66 14-58 9-60 0-63-9-60-14-58-18-66Z" fill="#fff"/>`,dress:0,w:1.25,suit:0};if(PICK.some(c=>c.id==='santa'))who(x,y,'gifts');else who(x,y,'wave',{o:S,s:1.12});thing(x-34,y+6,T.sack,24,48,1.05);[[36,8],[60,18],[84,10],[22,30]].forEach(([a,b],i)=>who(x+a,y+b,any(['reach','jump','wave','gifts']),{kid:1,f:1}));who(x+112,y+16,'photo',{f:1});who(x-84,y+18,'gifts')}];
 const WET=[
 (x,y)=>{thing(x,y,T.boat,66,20,1);who(x-26,y+4,'paddle',{z:y-.2});who(x+24,y+4,'paddle',{f:1,z:y-.1})},(x,y)=>{thing(x,y+4,T.flamingo,36,50,1.25);who(x-6,y+8,'cross',{z:y+4.1})},(x,y)=>{thing(x,y,T.fin,14,26,1);who(x+54,y+4,'swim2',{o:{mouth:'oh'}});who(x-46,y-10,'swim2',{o:{mouth:'oh'},f:1})},
 (x,y)=>{for(let i=0;i<3;i++)who(x-60+i*62,y+i%2*16,'surf',{f:i%2})},(x,y)=>{thing(x,y-52,T.ball('#ff5a4e'),12,22,1,y+30);who(x-34,y,'swim2');who(x+34,y+2,'swim2',{f:1});who(x+4,y+20,'swim')},(x,y)=>{who(x-26,y,'float');who(x+26,y+6,'float',{kid:1})}];
@@ -473,7 +504,7 @@ const STAR=on=>`<svg viewBox="-34 -34 68 68" aria-hidden="true"><path d="M0-30 9
 const mmss=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const PER=6;let PICK=[];
 const MENUP=['guitar','wave','cone','board','reach','photo','dance','jump','drink','star','cross','hips','point'];
-const gang=who=>{const rows=who.length>7?Math.ceil(who.length/8):1,W=400,put=(c,x,y)=>`<g transform="translate(${x.toFixed(1)} ${y}) scale(${1.02*(c.s||1)})">${fig(c.o,POSES[c.fx||MENUP[CAST.indexOf(c)%MENUP.length]])}</g>`;
+const gang=who=>{const rows=who.length>7?Math.ceil(who.length/9):1,W=400,put=(c,x,y)=>`<g transform="translate(${x.toFixed(1)} ${y}) scale(${1.02*(c.s||1)})">${fig(c.o,POSES[c.fx||MENUP[CAST.indexOf(c)%MENUP.length]])}</g>`;
   // tall people at the back, children at the front
   const s=[...who].sort((a,b)=>(b.s||1)-(a.s||1)),cut=r=>Math.floor(who.length*r/rows);
   return{h:138+(rows-1)*92,svg:Array.from({length:rows},(_,r)=>{const a=s.slice(cut(r),cut(r+1));return a.map((c,i)=>put(c,W/a.length*(i+.5),128+r*92)).join('')}).join('')}};
@@ -484,12 +515,14 @@ const menu=()=>{
 $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(b)play()};
 // the game ---------------------------------------------------------------
 let tick=0,G=null;
-const play=()=>{
+const play=other=>{
+  // the swap button brings in six people who were not in this game
+  const old=other===true?PICK:[];PICK=shuffle(CAST.filter(c=>!old.includes(c))).slice(0,PER);
   show('game');$('win').hidden=true;$('where').textContent='Christmas at the beach';$('clock').textContent='';$('hints').textContent=3;clearInterval(tick);G=null;$('list').innerHTML='';
   $('view').innerHTML='<p id="load">Everyone is heading to the beach...</p>';setTimeout(build,60);
 };
 const build=()=>{
-  PICK=shuffle(CAST).slice(0,PER);const C=crowd(),z=Math.max(1,innerWidth/WW,innerHeight*.6/WH),k=Math.min(Math.max(devicePixelRatio||1,1.5),2.3,Math.sqrt(15e6/(WW*WH))/z)*z;
+  const C=crowd(),z=Math.max(1,innerWidth/WW,innerHeight*.6/WH),k=Math.min(Math.max(devicePixelRatio||1,1.5),2.3,Math.sqrt(15e6/(WW*WH))/z)*z;
   const art=`<svg xmlns="http://www.w3.org/2000/svg" width="${WW}" height="${WH}" viewBox="0 0 ${WW} ${WH}">${land()}${C.svg}</svg>`;
   $('view').innerHTML=`<div id="pic" style="width:${WW*z}px;height:${WH*z}px"><canvas id="cv" width="${Math.round(WW*k)}" height="${Math.round(WH*k)}"></canvas><svg id="world" width="${WW*z}" height="${WH*z}" viewBox="0 0 ${WW} ${WH}" role="img" aria-label="A crowded beach at Christmas. Drag to look around and tap the people you know."><g id="marks"></g><g id="talk"></g></svg></div>`;
   $('view').scrollTo((WW*z-innerWidth)/2,360*z);
@@ -522,7 +555,7 @@ const win=sec=>{
   $('win').innerHTML=Array.from({length:30},(_,i)=>`<span class="bit" style="left:${(i*37)%100}%;background:${['#ffcf3f','#ff5a4e','#fff','#7cbf4b'][i%4]};animation-delay:-${(i*.43)%3.4}s"></span>`).join('')+`<h2>You found everyone!</h2><div class="st">${[0,1,2].map(k=>STAR(k<n)).join('')}</div><svg viewBox="0 0 400 140" aria-hidden="true">${gang(PICK).svg}</svg><p>Time ${mmss(sec)}${used?`, with ${used} hint${used>1?'s':''}`:', with no hints'}</p><div class="row"><button id="again">Play again</button><button id="more">Menu</button></div>`;
   $('win').hidden=false;tada();setTimeout(()=>say('You found everyone!'),500);$('again').onclick=()=>play();$('more').onclick=menu;
 };
-$('back').onclick=menu;
+$('back').onclick=menu;$('swap').onclick=()=>{if(G)play(true)};
 $('mute').onclick=()=>{audio();muted=!muted;if(out)out.gain.value=muted?0:1;$('mute').setAttribute('aria-pressed',muted);$('waves').setAttribute('visibility',muted?'hidden':'visible');$('cross').setAttribute('visibility',muted?'visible':'hidden')};
 for(const x of['pointerdown','pointerup','touchend','click'])addEventListener(x,audio);
 // on a touch screen, fill the whole screen while playing
